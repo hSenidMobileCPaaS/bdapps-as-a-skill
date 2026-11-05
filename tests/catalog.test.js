@@ -311,7 +311,7 @@ test("the bdappsAI reference document states the conventions that differ", () =>
   const doc = readFileSync(join(repoRoot, "references", "14-bdapps-ai.md"), "utf8");
   for (const fact of [
     "app_<keyId>.<keyValue>",
-    "https://developer.bdapps.com/bdappsai/api",
+    "https://ai.bdapps.com/api",
     "BDAPPSAI_API_KEY",
     "finish_reason",
     "max_completion_tokens",

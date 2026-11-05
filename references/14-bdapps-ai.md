@@ -81,13 +81,22 @@ standing between an exposed key and your balance.
 ## Base URL and endpoints
 
 ```
-https://developer.bdapps.com/bdappsai/api
+https://ai.bdapps.com/api
 ```
 
 | Endpoint | Method | What it does | Environment variable |
 |---|---|---|---|
 | `/v1/chat/completions` | POST | Generate a model response for a conversation | `BDAPPSAI_CHAT_COMPLETIONS_URL` |
 | `/v1/images/generations` | POST | Create an image from a text prompt | `BDAPPSAI_IMAGE_GENERATIONS_URL` |
+
+The API moved off `developer.bdapps.com/bdappsai/api` to its own host, `ai.bdapps.com`. Paths
+under `/api` are unchanged; only the host and prefix differ. Anything still pointing at the old
+base URL must be repointed.
+
+**Send no `Cookie` header.** Requests captured from Postman or a browser often carry
+`BIGipServerpool_ai_bdapps` and `TS01…` cookies. Those are load-balancer stickiness and firewall
+cookies set by the edge, not credentials. The gateway authenticates on `Authorization` alone.
+Never copy them into code or configuration.
 
 One variable per endpoint, matching the convention the telco services use: an endpoint you have
 no variable for is one your code must refuse to call rather than discover at the platform.
@@ -122,7 +131,7 @@ string in the request body. Put it in configuration so it can be changed without
 ## Chat Completions
 
 ```
-POST https://developer.bdapps.com/bdappsai/api/v1/chat/completions
+POST https://ai.bdapps.com/api/v1/chat/completions
 ```
 
 Required: `model` and `messages`. Everything else is optional and follows the OpenAI Chat
@@ -171,10 +180,13 @@ curl -sS -X POST "$BDAPPSAI_CHAT_COMPLETIONS_URL" \
   --max-time 120 \
   -d @- <<'REQUEST'
 {
-  "model": "gpt-5-nano",
+  "model": "gpt-4o-mini",
   "messages": [
-    { "role": "system", "content": "You are a concise assistant for a Bangladeshi mobile service. Answer in one short paragraph." },
-    { "role": "user", "content": "Explain megapixels in a picture" }
+    {
+      "role": "system",
+      "content": [{ "type": "text", "text": "Act as a friendly English-speaking conversation partner. Start a casual conversation with me about traveling." }]
+    },
+    { "role": "user", "content": [{ "type": "text", "text": "hi" }] }
   ],
   "response_format": { "type": "text" },
   "max_completion_tokens": 300
@@ -190,26 +202,27 @@ heredoc is **quoted** (`<<'REQUEST'`) so a `$` inside a prompt survives the shel
 
 ```json
 {
-  "id": "chatcmpl-B9MBs8CjcvOU2jLn4n570S5qMJKcT",
+  "id": "chatcmpl-EgnGwdwHCEniiZGoBmokcH5NeXqbb",
   "object": "chat.completion",
-  "created": 1741569952,
-  "model": "gpt-5-nano",
+  "created": 1793867886,
+  "model": "gpt-4o-mini-2024-07-18",
   "choices": [
     {
       "index": 0,
-      "message": { "role": "assistant", "content": "Megapixels count the millions of pixels…", "refusal": null, "annotations": [] },
+      "message": { "role": "assistant", "content": "Hey there! How’s it going? Have you traveled anywhere interesting lately?", "refusal": null, "annotations": [] },
       "logprobs": null,
       "finish_reason": "stop"
     }
   ],
   "usage": {
-    "prompt_tokens": 19,
-    "completion_tokens": 10,
-    "total_tokens": 29,
+    "prompt_tokens": 30,
+    "completion_tokens": 15,
+    "total_tokens": 45,
     "prompt_tokens_details": { "cached_tokens": 0, "audio_tokens": 0 },
     "completion_tokens_details": { "reasoning_tokens": 0, "audio_tokens": 0, "accepted_prediction_tokens": 0, "rejected_prediction_tokens": 0 }
   },
-  "service_tier": "default"
+  "service_tier": "default",
+  "system_fingerprint": "fp_5632fb73e4"
 }
 ```
 
@@ -224,7 +237,10 @@ Three fields decide whether you can use the answer:
 - **`usage.total_tokens`** — what this call drew from the balance. Record it per call; it is the
   only way you will know why the balance moved.
 
-`model` in the response tells you which model actually answered. Read it rather than assuming.
+`model` in the response tells you which model actually answered, as a dated snapshot:
+request `gpt-4o-mini` and you get back `gpt-4o-mini-2024-07-18`. Log it, but don't check it for
+equality with the id you sent. Log `system_fingerprint` beside `id` too. It identifies the backend
+configuration, which helps explain why the same prompt gave a different answer.
 
 ### Tool calling
 
@@ -238,7 +254,7 @@ back. Tool arguments come from the model: **validate them as untrusted input** b
 ## Image Generation
 
 ```
-POST https://developer.bdapps.com/bdappsai/api/v1/images/generations
+POST https://ai.bdapps.com/api/v1/images/generations
 ```
 
 `prompt` is the only required parameter (max 32000 characters).
@@ -251,30 +267,40 @@ curl -sS -X POST "$BDAPPSAI_IMAGE_GENERATIONS_URL" \
   -d @- <<'REQUEST'
 {
   "model": "gpt-image-1.5",
-  "prompt": "a red apple on a plain background",
+  "prompt": "a river in a green environment",
   "n": 1,
-  "size": "1024x1024",
-  "quality": "low"
+  "size": "1024x1024"
 }
 REQUEST
 ```
 
 ```json
 {
-  "created": 1767763326,
+  "created": 1793867909,
   "background": "opaque",
-  "data": [{ "b64_json": "<base64-encoded image bytes>" }],
+  "data": [
+    {
+      "b64_json": "<base64-encoded image bytes>",
+      "generation_id": "9a11aa2c-d778-4cac-b1ac-629c233cc084"
+    }
+  ],
   "output_format": "png",
-  "quality": "low",
+  "quality": "medium",
+  "safety_identifier": null,
   "size": "1024x1024",
   "usage": {
-    "input_tokens": 9,
-    "input_tokens_details": { "image_tokens": 0, "text_tokens": 9 },
-    "output_tokens": 272,
-    "total_tokens": 281
+    "input_tokens": 12,
+    "input_tokens_details": { "image_tokens": 0, "text_tokens": 12 },
+    "output_tokens": 1466,
+    "output_tokens_details": { "image_tokens": 1056, "text_tokens": 410 },
+    "total_tokens": 1478
   }
 }
 ```
+
+With no `quality` sent, the gateway resolved it to `medium` and spent 1466 output tokens on one
+1024×1024 image. Send `"quality": "low"` for previews. Each `data[]` entry carries a
+`generation_id`: store it with the decoded image so a bad result can be traced.
 
 **The image comes back as base64 in the body, never as a URL.** That has consequences:
 

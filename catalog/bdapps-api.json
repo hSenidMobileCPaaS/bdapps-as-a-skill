@@ -1487,7 +1487,7 @@
     "portal": "https://developer.bdapps.com/bdappsai",
     "docs": "https://dev.bdapps.com/API_Documentation/bdapps_tap_api.html",
     "reference": "references/14-bdapps-ai.md",
-    "baseUrl": "https://developer.bdapps.com/bdappsai/api",
+    "baseUrl": "https://ai.bdapps.com/api",
     "differsFromTelco": [
       "Credentials go in an Authorization HEADER, not in the JSON body. There is no applicationId and no password.",
       "Failures come back as real HTTP status codes with an error object. There is no statusCode/S1000 envelope, so the telco branching rule is inverted here: on bdappsAI you DO check the HTTP status.",
@@ -1579,7 +1579,7 @@
         "direction": "outbound",
         "method": "POST",
         "path": "/v1/chat/completions",
-        "absoluteUrl": "https://developer.bdapps.com/bdappsai/api/v1/chat/completions",
+        "absoluteUrl": "https://ai.bdapps.com/api/v1/chat/completions",
         "summary": "Generate a model response for a conversation. OpenAI Chat Completions shape, routed to Claude, Gemini or GPT by the model field.",
         "reference": "references/14-bdapps-ai.md",
         "spendsTokens": true,
@@ -1713,7 +1713,7 @@
           {
             "name": "model",
             "type": "string",
-            "description": "The model that actually answered. Check it rather than assuming your requested model was used."
+            "description": "The model that actually answered, as a dated snapshot id — request gpt-4o-mini and you get back gpt-4o-mini-2024-07-18. Log it, but do not compare it for equality with the model you sent."
           },
           {
             "name": "choices",
@@ -1739,17 +1739,22 @@
             "name": "service_tier",
             "type": "string",
             "description": "The processing tier that served the request."
+          },
+          {
+            "name": "system_fingerprint",
+            "type": "string",
+            "description": "The backend configuration the model ran with. Log it beside id when you need to explain why the same prompt answered differently."
           }
         ],
         "sampleRequest": {
-          "model": "gpt-5-nano",
+          "model": "gpt-4o-mini",
           "messages": [
             {
               "role": "system",
               "content": [
                 {
                   "type": "text",
-                  "text": "You are a concise assistant for a Bangladeshi mobile service. Answer in one short paragraph."
+                  "text": "Act as a friendly English-speaking conversation partner. Start a casual conversation with me about traveling."
                 }
               ]
             },
@@ -1758,7 +1763,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Explain megapixels in a picture"
+                  "text": "hi"
                 }
               ]
             }
@@ -1769,16 +1774,16 @@
           "max_completion_tokens": 300
         },
         "sampleResponse": {
-          "id": "chatcmpl-B9MBs8CjcvOU2jLn4n570S5qMJKcT",
+          "id": "chatcmpl-EgnGwdwHCEniiZGoBmokcH5NeXqbb",
           "object": "chat.completion",
-          "created": 1741569952,
-          "model": "gpt-4o-mini",
+          "created": 1793867886,
+          "model": "gpt-4o-mini-2024-07-18",
           "choices": [
             {
               "index": 0,
               "message": {
                 "role": "assistant",
-                "content": "Megapixels count the millions of pixels a photo contains…",
+                "content": "Hey there! How’s it going? Have you traveled anywhere interesting lately?",
                 "refusal": null,
                 "annotations": []
               },
@@ -1787,9 +1792,9 @@
             }
           ],
           "usage": {
-            "prompt_tokens": 19,
-            "completion_tokens": 10,
-            "total_tokens": 29,
+            "prompt_tokens": 30,
+            "completion_tokens": 15,
+            "total_tokens": 45,
             "prompt_tokens_details": {
               "cached_tokens": 0,
               "audio_tokens": 0
@@ -1801,7 +1806,8 @@
               "rejected_prediction_tokens": 0
             }
           },
-          "service_tier": "default"
+          "service_tier": "default",
+          "system_fingerprint": "fp_5632fb73e4"
         },
         "errorCodes": [
           "400",
@@ -1848,7 +1854,7 @@
         "direction": "outbound",
         "method": "POST",
         "path": "/v1/images/generations",
-        "absoluteUrl": "https://developer.bdapps.com/bdappsai/api/v1/images/generations",
+        "absoluteUrl": "https://ai.bdapps.com/api/v1/images/generations",
         "summary": "Create an image from a text prompt. GPT Image 1.5 only, and the image comes back as base64 in the response body rather than as a URL.",
         "reference": "references/14-bdapps-ai.md",
         "spendsTokens": true,
@@ -1971,7 +1977,7 @@
           {
             "name": "data",
             "type": "object[]",
-            "description": "One entry per generated image. Each carries b64_json — the image bytes, base64-encoded. GPT Image 1.5 always returns base64, never a URL, so decode and store it yourself."
+            "description": "One entry per generated image. Each carries b64_json — the image bytes, base64-encoded — and generation_id, the identifier for that image. GPT Image 1.5 always returns base64, never a URL, so decode and store it yourself, and keep generation_id with the stored object: it is what bdappsAI support traces a bad image by."
           },
           {
             "name": "background",
@@ -1986,7 +1992,12 @@
           {
             "name": "quality",
             "type": "string",
-            "description": "The quality level actually used, which is the resolved value when you sent auto."
+            "description": "The quality level actually used, which is the resolved value when you sent auto or omitted it — an unset quality resolves to medium."
+          },
+          {
+            "name": "safety_identifier",
+            "type": "string|null",
+            "description": "Echo of the abuse-monitoring identifier, or null when none was sent."
           },
           {
             "name": "size",
@@ -1996,35 +2007,40 @@
           {
             "name": "usage",
             "type": "object",
-            "description": "Token accounting: input_tokens with a text/image breakdown, output_tokens and total_tokens. Image output tokens dwarf the prompt, so quality and n drive the cost, not prompt length."
+            "description": "Token accounting: input_tokens and output_tokens, each with a text/image breakdown (input_tokens_details, output_tokens_details), and total_tokens. Image output tokens dwarf the prompt, so quality and n drive the cost, not prompt length."
           }
         ],
         "sampleRequest": {
           "model": "gpt-image-1.5",
-          "prompt": "a red apple on a plain background",
+          "prompt": "a river in a green environment",
           "n": 1,
-          "size": "1024x1024",
-          "quality": "low"
+          "size": "1024x1024"
         },
         "sampleResponse": {
-          "created": 1767763326,
+          "created": 1793867909,
           "background": "opaque",
           "data": [
             {
-              "b64_json": "<base64-encoded image bytes>"
+              "b64_json": "<base64-encoded image bytes>",
+              "generation_id": "9a11aa2c-d778-4cac-b1ac-629c233cc084"
             }
           ],
           "output_format": "png",
-          "quality": "low",
+          "quality": "medium",
+          "safety_identifier": null,
           "size": "1024x1024",
           "usage": {
-            "input_tokens": 9,
+            "input_tokens": 12,
             "input_tokens_details": {
               "image_tokens": 0,
-              "text_tokens": 9
+              "text_tokens": 12
             },
-            "output_tokens": 272,
-            "total_tokens": 281
+            "output_tokens": 1466,
+            "output_tokens_details": {
+              "image_tokens": 1056,
+              "text_tokens": 410
+            },
+            "total_tokens": 1478
           }
         },
         "errorCodes": [

@@ -214,8 +214,8 @@ user requests production approval.
 | Take consent **and** set up charging on a hosted page | Subscription Charging SDK | `GET https://user.bdapps.com/sdk/subscription/authorize` (signed redirect) | [06-otp](references/06-otp.md) |
 | Charge a user's mobile account | CaaS Direct Debit | `POST /caas/direct/debit` | [05-caas](references/05-caas.md) |
 | Check a user can afford a charge | CaaS Query Balance | `POST /caas/get/balance` | [05-caas](references/05-caas.md) |
-| **Ask a model / generate text** | bdappsAI Chat Completions | `POST https://developer.bdapps.com/bdappsai/api/v1/chat/completions` | [14-bdapps-ai](references/14-bdapps-ai.md) |
-| **Generate an image** | bdappsAI Image Generation | `POST https://developer.bdapps.com/bdappsai/api/v1/images/generations` | [14-bdapps-ai](references/14-bdapps-ai.md) |
+| **Ask a model / generate text** | bdappsAI Chat Completions | `POST https://ai.bdapps.com/api/v1/chat/completions` | [14-bdapps-ai](references/14-bdapps-ai.md) |
+| **Generate an image** | bdappsAI Image Generation | `POST https://ai.bdapps.com/api/v1/images/generations` | [14-bdapps-ai](references/14-bdapps-ai.md) |
 
 One production host for everything: `https://developer.bdapps.com`. The one exception is the
 Subscription Charging SDK, which is a browser redirect to `https://user.bdapps.com` rather than

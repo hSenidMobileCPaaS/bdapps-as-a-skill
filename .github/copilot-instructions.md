@@ -171,8 +171,8 @@ platform. See [templates/.env.example](templates/.env.example).
 | Charge a mobile account | `POST /caas/direct/debit` |
 | Query balance (needs provisioning) | `POST /caas/get/balance` |
 | Consent + charging on a hosted page | `GET https://user.bdapps.com/sdk/subscription/authorize` (signed redirect) |
-| **Ask a model / generate text** | `POST https://developer.bdapps.com/bdappsai/api/v1/chat/completions` |
-| **Generate an image** | `POST https://developer.bdapps.com/bdappsai/api/v1/images/generations` |
+| **Ask a model / generate text** | `POST https://ai.bdapps.com/api/v1/chat/completions` |
+| **Generate an image** | `POST https://ai.bdapps.com/api/v1/images/generations` |
 
 Each of these as a runnable request, with every parameter and response field defined:
 [references/13-curl-reference.md](references/13-curl-reference.md).
@@ -284,7 +284,7 @@ Normalise in one helper. Never concatenate `tel:` inline.
 
 ## bdappsAI — the AI gateway
 
-`https://developer.bdapps.com/bdappsai/api` · portal <https://developer.bdapps.com/bdappsai> · full contract
+`https://ai.bdapps.com/api` · portal <https://developer.bdapps.com/bdappsai> · full contract
 [references/14-bdapps-ai.md](references/14-bdapps-ai.md) · `node tools/bdapps.mjs bdappsai`
 
 **Everything above is inverted here.** Read this table before writing a line of AI code:
@@ -309,8 +309,8 @@ prepaid balance and is **not** IP-whitelisted, so a leak works from anywhere unt
 
 | Endpoint | Purpose | Variable |
 |---|---|---|
-| `POST /bdappsai/api/v1/chat/completions` | chat, on `claude-sonnet-4-6`, `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite`, `gpt-5-nano`, `gpt-4o-mini` | `BDAPPSAI_CHAT_COMPLETIONS_URL` |
-| `POST /bdappsai/api/v1/images/generations` | images, on `gpt-image-1.5` | `BDAPPSAI_IMAGE_GENERATIONS_URL` |
+| `POST /api/v1/chat/completions` | chat, on `claude-sonnet-4-6`, `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite`, `gpt-5-nano`, `gpt-4o-mini` | `BDAPPSAI_CHAT_COMPLETIONS_URL` |
+| `POST /api/v1/images/generations` | images, on `gpt-image-1.5` | `BDAPPSAI_IMAGE_GENERATIONS_URL` |
 
 **When you generate bdappsAI code, always:**
 

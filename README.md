@@ -316,8 +316,8 @@ separate key and a separate balance:
 
 ```bash
 BDAPPSAI_API_KEY=replace-me          # from developer.bdapps.com/bdappsai — NOT your bdapps password
-#BDAPPSAI_CHAT_COMPLETIONS_URL=https://developer.bdapps.com/bdappsai/api/v1/chat/completions
-#BDAPPSAI_IMAGE_GENERATIONS_URL=https://developer.bdapps.com/bdappsai/api/v1/images/generations
+#BDAPPSAI_CHAT_COMPLETIONS_URL=https://ai.bdapps.com/api/v1/chat/completions
+#BDAPPSAI_IMAGE_GENERATIONS_URL=https://ai.bdapps.com/api/v1/images/generations
 ```
 
 That key travels in an `Authorization` header rather than the JSON body, spends a prepaid token

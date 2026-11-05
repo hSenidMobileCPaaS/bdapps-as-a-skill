@@ -35,7 +35,7 @@ Content-Type: application/json
   A masked application receives a hash (`tel:hu3b84346f…`) instead of a number; it is opaque,
   so send back exactly what you received.
 - **bdappsAI is the one exception to all of the above.** The AI gateway
-  (`https://developer.bdapps.com/bdappsai/api`) authenticates with an `Authorization` header,
+  (`https://ai.bdapps.com/api`) authenticates with an `Authorization` header,
   returns real HTTP status codes with an `error` object, and has no subscriber, no `tel:`
   address and no callbacks. It is at the [end of this page](#the-ai-gateway--bdappsai), kept
   separate so its conventions never get applied to a telco call or the other way round.
@@ -105,8 +105,8 @@ the safest way to prove that your credentials, your provisioning and your egress
 
 | AI gateway | Endpoint | Environment variable |
 |---|---|---|
-| [bdappsAI Chat Completions](#bdappsai-chat-completions) | `POST https://developer.bdapps.com/bdappsai/api/v1/chat/completions` | `BDAPPSAI_CHAT_COMPLETIONS_URL` |
-| [bdappsAI Image Generation](#bdappsai-image-generation) | `POST https://developer.bdapps.com/bdappsai/api/v1/images/generations` | `BDAPPSAI_IMAGE_GENERATIONS_URL` |
+| [bdappsAI Chat Completions](#bdappsai-chat-completions) | `POST https://ai.bdapps.com/api/v1/chat/completions` | `BDAPPSAI_CHAT_COMPLETIONS_URL` |
+| [bdappsAI Image Generation](#bdappsai-image-generation) | `POST https://ai.bdapps.com/api/v1/images/generations` | `BDAPPSAI_IMAGE_GENERATIONS_URL` |
 
 ---
 
@@ -1340,8 +1340,8 @@ Get a key at https://developer.bdapps.com/bdappsai, then export it alongside the
 
 ```bash
 export BDAPPSAI_API_KEY='app_XXXXXXXX.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'   # never commit it
-export BDAPPSAI_CHAT_COMPLETIONS_URL='https://developer.bdapps.com/bdappsai/api/v1/chat/completions'
-export BDAPPSAI_IMAGE_GENERATIONS_URL='https://developer.bdapps.com/bdappsai/api/v1/images/generations'
+export BDAPPSAI_CHAT_COMPLETIONS_URL='https://ai.bdapps.com/api/v1/chat/completions'
+export BDAPPSAI_IMAGE_GENERATIONS_URL='https://ai.bdapps.com/api/v1/images/generations'
 ```
 
 `--max-time 120` rather than 15 on these: a large completion or a high-quality image
@@ -1359,7 +1359,7 @@ Generate a model response for a conversation. OpenAI Chat Completions shape, rou
 
 | | |
 |---|---|
-| **Endpoint** | `POST https://developer.bdapps.com/bdappsai/api/v1/chat/completions` |
+| **Endpoint** | `POST https://ai.bdapps.com/api/v1/chat/completions` |
 | **Environment variable** | `BDAPPSAI_CHAT_COMPLETIONS_URL` |
 | **Auth** | `Authorization: app_<keyId>.<keyValue>` from `BDAPPSAI_API_KEY` — header, not body, and no `Bearer` prefix |
 | **Content type** | `application/json` |
@@ -1400,14 +1400,14 @@ curl -sS -X POST "$BDAPPSAI_CHAT_COMPLETIONS_URL" \
   --max-time 120 \
   -d @- <<'REQUEST'
 {
-  "model": "gpt-5-nano",
+  "model": "gpt-4o-mini",
   "messages": [
     {
       "role": "system",
       "content": [
         {
           "type": "text",
-          "text": "You are a concise assistant for a Bangladeshi mobile service. Answer in one short paragraph."
+          "text": "Act as a friendly English-speaking conversation partner. Start a casual conversation with me about traveling."
         }
       ]
     },
@@ -1416,7 +1416,7 @@ curl -sS -X POST "$BDAPPSAI_CHAT_COMPLETIONS_URL" \
       "content": [
         {
           "type": "text",
-          "text": "Explain megapixels in a picture"
+          "text": "hi"
         }
       ]
     }
@@ -1435,16 +1435,16 @@ HTTP 200 with the body below. Any other status is a failure — see the table af
 
 ```json
 {
-  "id": "chatcmpl-B9MBs8CjcvOU2jLn4n570S5qMJKcT",
+  "id": "chatcmpl-EgnGwdwHCEniiZGoBmokcH5NeXqbb",
   "object": "chat.completion",
-  "created": 1741569952,
-  "model": "gpt-4o-mini",
+  "created": 1793867886,
+  "model": "gpt-4o-mini-2024-07-18",
   "choices": [
     {
       "index": 0,
       "message": {
         "role": "assistant",
-        "content": "Megapixels count the millions of pixels a photo contains…",
+        "content": "Hey there! How’s it going? Have you traveled anywhere interesting lately?",
         "refusal": null,
         "annotations": []
       },
@@ -1453,9 +1453,9 @@ HTTP 200 with the body below. Any other status is a failure — see the table af
     }
   ],
   "usage": {
-    "prompt_tokens": 19,
-    "completion_tokens": 10,
-    "total_tokens": 29,
+    "prompt_tokens": 30,
+    "completion_tokens": 15,
+    "total_tokens": 45,
     "prompt_tokens_details": {
       "cached_tokens": 0,
       "audio_tokens": 0
@@ -1467,7 +1467,8 @@ HTTP 200 with the body below. Any other status is a failure — see the table af
       "rejected_prediction_tokens": 0
     }
   },
-  "service_tier": "default"
+  "service_tier": "default",
+  "system_fingerprint": "fp_5632fb73e4"
 }
 ```
 
@@ -1478,12 +1479,13 @@ HTTP 200 with the body below. Any other status is a failure — see the table af
 | `id` | string | Identifier for this completion. Log it — it is what bdappsAI support traces a bad response by. |
 | `object` | string | Always chat.completion. |
 | `created` | integer | Unix timestamp of when the completion was created. |
-| `model` | string | The model that actually answered. Check it rather than assuming your requested model was used. |
+| `model` | string | The model that actually answered, as a dated snapshot id — request gpt-4o-mini and you get back gpt-4o-mini-2024-07-18. Log it, but do not compare it for equality with the model you sent. |
 | `choices` | object[] | The generated alternatives, one per n. Each carries index, message, logprobs and finish_reason. |
 | `choices[].message` | object | The assistant turn: role, content, refusal, annotations, and tool_calls when the model asked for a tool. Append it to your message history verbatim before the next turn. |
 | `choices[].finish_reason` | string | Why generation stopped: stop is a complete answer, length means it hit max_completion_tokens and the content is truncated, tool_calls means the model wants a tool run. Branch on this — a truncated answer is not a failed request. |
 | `usage` | object | Token accounting for this call: prompt_tokens, completion_tokens and total_tokens, plus cached and reasoning breakdowns. This is what draws down your balance, so record total_tokens per call. |
 | `service_tier` | string | The processing tier that served the request. |
+| `system_fingerprint` | string | The backend configuration the model ran with. Log it beside id when you need to explain why the same prompt answered differently. |
 
 ### Errors for this endpoint
 
@@ -1527,7 +1529,7 @@ Create an image from a text prompt. GPT Image 1.5 only, and the image comes back
 
 | | |
 |---|---|
-| **Endpoint** | `POST https://developer.bdapps.com/bdappsai/api/v1/images/generations` |
+| **Endpoint** | `POST https://ai.bdapps.com/api/v1/images/generations` |
 | **Environment variable** | `BDAPPSAI_IMAGE_GENERATIONS_URL` |
 | **Auth** | `Authorization: app_<keyId>.<keyValue>` from `BDAPPSAI_API_KEY` — header, not body, and no `Bearer` prefix |
 | **Content type** | `application/json` |
@@ -1564,10 +1566,9 @@ curl -sS -X POST "$BDAPPSAI_IMAGE_GENERATIONS_URL" \
   --max-time 120 \
   -d @- <<'REQUEST'
 {
-  "prompt": "a red apple on a plain background",
+  "prompt": "a river in a green environment",
   "model": "gpt-image-1.5",
   "n": 1,
-  "quality": "low",
   "size": "1024x1024"
 }
 REQUEST
@@ -1579,24 +1580,30 @@ HTTP 200 with the body below. Any other status is a failure — see the table af
 
 ```json
 {
-  "created": 1767763326,
+  "created": 1793867909,
   "background": "opaque",
   "data": [
     {
-      "b64_json": "<base64-encoded image bytes>"
+      "b64_json": "<base64-encoded image bytes>",
+      "generation_id": "9a11aa2c-d778-4cac-b1ac-629c233cc084"
     }
   ],
   "output_format": "png",
-  "quality": "low",
+  "quality": "medium",
+  "safety_identifier": null,
   "size": "1024x1024",
   "usage": {
-    "input_tokens": 9,
+    "input_tokens": 12,
     "input_tokens_details": {
       "image_tokens": 0,
-      "text_tokens": 9
+      "text_tokens": 12
     },
-    "output_tokens": 272,
-    "total_tokens": 281
+    "output_tokens": 1466,
+    "output_tokens_details": {
+      "image_tokens": 1056,
+      "text_tokens": 410
+    },
+    "total_tokens": 1478
   }
 }
 ```
@@ -1606,12 +1613,13 @@ HTTP 200 with the body below. Any other status is a failure — see the table af
 | Field | Type | Meaning |
 |---|---|---|
 | `created` | integer | Unix timestamp of when the image was created. |
-| `data` | object[] | One entry per generated image. Each carries b64_json — the image bytes, base64-encoded. GPT Image 1.5 always returns base64, never a URL, so decode and store it yourself. |
+| `data` | object[] | One entry per generated image. Each carries b64_json — the image bytes, base64-encoded — and generation_id, the identifier for that image. GPT Image 1.5 always returns base64, never a URL, so decode and store it yourself, and keep generation_id with the stored object: it is what bdappsAI support traces a bad image by. |
 | `background` | string | The background treatment actually applied. |
 | `output_format` | string | The encoding of the returned bytes — use it to pick the file extension and the Content-Type when you store or serve the image. |
-| `quality` | string | The quality level actually used, which is the resolved value when you sent auto. |
+| `quality` | string | The quality level actually used, which is the resolved value when you sent auto or omitted it — an unset quality resolves to medium. |
+| `safety_identifier` | string|null | Echo of the abuse-monitoring identifier, or null when none was sent. |
 | `size` | string | The dimensions actually produced, which is the resolved value when you sent auto. |
-| `usage` | object | Token accounting: input_tokens with a text/image breakdown, output_tokens and total_tokens. Image output tokens dwarf the prompt, so quality and n drive the cost, not prompt length. |
+| `usage` | object | Token accounting: input_tokens and output_tokens, each with a text/image breakdown (input_tokens_details, output_tokens_details), and total_tokens. Image output tokens dwarf the prompt, so quality and n drive the cost, not prompt length. |
 
 ### Errors for this endpoint
 

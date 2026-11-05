@@ -58,10 +58,10 @@ IP-whitelisted** — a leak works from anywhere in the world until you rotate it
 
 | Endpoint | Purpose | Variable |
 |---|---|---|
-| `POST /bdappsai/api/v1/chat/completions` | chat, on `claude-sonnet-4-6`, `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite`, `gpt-5-nano`, `gpt-4o-mini` | `BDAPPSAI_CHAT_COMPLETIONS_URL` |
-| `POST /bdappsai/api/v1/images/generations` | images, on `gpt-image-1.5` | `BDAPPSAI_IMAGE_GENERATIONS_URL` |
+| `POST /api/v1/chat/completions` | chat, on `claude-sonnet-4-6`, `gemini-3.1-pro-preview`, `gemini-3.1-flash-lite`, `gpt-5-nano`, `gpt-4o-mini` | `BDAPPSAI_CHAT_COMPLETIONS_URL` |
+| `POST /api/v1/images/generations` | images, on `gpt-image-1.5` | `BDAPPSAI_IMAGE_GENERATIONS_URL` |
 
-Base: `https://developer.bdapps.com/bdappsai/api`.
+Base: `https://ai.bdapps.com/api`.
 
 ## Six rules that are never negotiable
 
