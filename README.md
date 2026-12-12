@@ -517,10 +517,16 @@ See [LICENSE](LICENSE) for the full terms.
 | ✅ You may | Install it into your AI coding assistant and use it, unmodified, to build and operate your own bdapps integrations. The integration code you produce is yours. |
 | ❌ You may not | Copy it beyond what installation requires, modify it, publish or redistribute it, mirror or fork it, sublicense it, sell it, or bundle it into anything you sell. |
 
-**bdapps**, **hSenid Mobile**, their logos, "ideas that reach" and "co-creating the future"
-are trademarks of hSenid Mobile Solutions (Pvt) Ltd. You may refer to bdapps by name when
-describing an integration you have built; you may not use the marks in your own product,
-service or marketing.
+The **bdapps** name and logo are trademarks of Robi Axiata PLC. **hSenid Mobile**, its logo,
+"ideas that reach" and "co-creating the future" are trademarks of hSenid Mobile Solutions
+(Pvt) Ltd. This skill grants no right to use any of them: you may refer to bdapps by name
+when describing an integration you have built, but you may not use these marks in your own
+product, service or marketing.
+
+This skill itself — as distinct from the bdapps brand — is the work of hSenid Mobile
+Solutions (Pvt) Ltd, and only hSenid Mobile may edit, publish or distribute it. No other
+party, including resellers and integration partners, may modify or redistribute it in whole
+or in part.
 
 For any permission beyond this — including modifying, redistributing or embedding the
 skill — contact `support@bdapps.com`.
